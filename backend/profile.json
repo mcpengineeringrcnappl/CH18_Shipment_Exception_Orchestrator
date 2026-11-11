@@ -1,0 +1,167 @@
+{
+  "chapter": 18,
+  "title": "Shipment Exception Orchestrator",
+  "concept": "Multi-Server Orchestration, Connection Lifecycle and Client-Side Security",
+  "domain": "Logistics & Supply Chain",
+  "policy": "Define per-server credentials, least-privilege scopes, connection isolation, circuit breakers and orchestration compensation.",
+  "entities": [
+    "Shipment",
+    "container",
+    "carrier event",
+    "warehouse slot",
+    "customs declaration"
+  ],
+  "capabilities": [
+    {
+      "name": "shipment_tracking",
+      "description": "Retrieve a scoped shipment and carrier-event snapshot from the synthetic tracking server.",
+      "server": "primary",
+      "output_model": "ShipmentTrackingResult",
+      "parameter_schema": {"type": "object", "properties": {"include_carrier_event": {"type": "boolean", "default": true}, "include_container": {"type": "boolean", "default": true}}, "additionalProperties": false},
+      "example_parameters": {"include_carrier_event": true, "include_container": true}
+    },
+    {
+      "name": "warehouse_slot_lookup",
+      "description": "Read a synthetic warehouse slot reservation without changing or booking a slot.",
+      "server": "reference",
+      "output_model": "WarehouseSlotResult",
+      "parameter_schema": {"type": "object", "properties": {"include_container": {"type": "boolean", "default": true}}, "additionalProperties": false},
+      "example_parameters": {"include_container": true}
+    },
+    {
+      "name": "customs_document_status",
+      "description": "Read a synthetic import or export declaration status; no filing or release action is performed.",
+      "server": "primary",
+      "output_model": "CustomsStatusResult",
+      "parameter_schema": {"type": "object", "properties": {"declaration_type": {"type": "string", "default": "import", "enum": ["import", "export"]}}, "additionalProperties": false},
+      "example_parameters": {"declaration_type": "import"}
+    },
+    {
+      "name": "exception_case_draft",
+      "description": "Prepare a local exception case preview only when synthetic customs and warehouse checks permit; independent approval is required.",
+      "server": "reference",
+      "output_model": "ExceptionCaseDraftResult",
+      "parameter_schema": {"type": "object", "properties": {"case_reason": {"type": "string", "default": "Coordinate a reviewed exception handoff", "minLength": 1, "maxLength": 200}}, "additionalProperties": false},
+      "example_parameters": {"case_reason": "Coordinate a reviewed exception handoff"}
+    }
+  ],
+  "servers": [
+    "primary",
+    "reference"
+  ],
+  "read_only": false,
+  "workflow": "logistics-review",
+  "records": [
+    {
+      "id": "eb5e85d5-e98d-4276-9ed7-f3addcbc4131",
+      "workspace": "workspace-east",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Shipment / synthetic alpha",
+      "kind": "Shipment",
+      "data": {
+        "shipment": "SHP-DEMO",
+        "container": "CONT-DEMO",
+        "customs": "cleared",
+        "slot_available": true,
+        "carrier_event": "arrived at sandbox terminal"
+      }
+    },
+    {
+      "id": "7507afbb-0abc-4e44-8d6d-46fc481d9bc3",
+      "workspace": "workspace-east",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Shipment / synthetic beta",
+      "kind": "Shipment",
+      "data": {
+        "shipment": "SHP-DEMO",
+        "container": "CONT-DEMO",
+        "customs": "cleared",
+        "slot_available": true,
+        "carrier_event": "arrived at sandbox terminal"
+      }
+    },
+    {
+      "id": "20e37f87-b495-480c-8047-a26ec68f4bf2",
+      "workspace": "workspace-west",
+      "subject": "subject-alpha",
+      "encounter": "encounter-alpha",
+      "title": "Shipment / synthetic alpha",
+      "kind": "Shipment",
+      "data": {
+        "shipment": "SHP-DEMO",
+        "container": "CONT-DEMO",
+        "customs": "cleared",
+        "slot_available": true,
+        "carrier_event": "arrived at sandbox terminal"
+      }
+    },
+    {
+      "id": "b308342c-f164-42ae-989a-ab34a24d3194",
+      "workspace": "workspace-west",
+      "subject": "subject-beta",
+      "encounter": "encounter-beta",
+      "title": "Shipment / synthetic beta",
+      "kind": "Shipment",
+      "data": {
+        "shipment": "SHP-DEMO",
+        "container": "CONT-DEMO",
+        "customs": "cleared",
+        "slot_available": true,
+        "carrier_event": "arrived at sandbox terminal"
+      }
+    }
+  ],
+  "example_parameters": {"include_carrier_event": true, "include_container": true, "declaration_type": "import", "case_reason": "Coordinate a reviewed exception handoff"},
+  "denied_parameters": null,
+  "parameter_schema": {
+    "type": "object",
+    "properties": {
+      "include_carrier_event": {"type": "boolean", "default": true},
+      "include_container": {"type": "boolean", "default": true},
+      "declaration_type": {"type": "string", "default": "import", "enum": ["import", "export"]},
+      "case_reason": {"type": "string", "default": "Coordinate a reviewed exception handoff", "minLength": 1, "maxLength": 200}
+    },
+    "additionalProperties": false
+  },
+  "record_schema": {
+    "type": "object",
+    "properties": {
+      "shipment": {
+        "type": "string"
+      },
+      "container": {
+        "type": "string"
+      },
+      "customs": {
+        "type": "string"
+      },
+      "slot_available": {
+        "type": "boolean"
+      },
+      "carrier_event": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "shipment",
+      "container",
+      "customs",
+      "slot_available",
+      "carrier_event"
+    ]
+  },
+  "ui_port": 5191,
+  "api_port": 8018,
+  "accent": "#365f88",
+  "personas": [
+    "Dispatcher",
+    "carrier coordinator",
+    "customer service lead"
+  ],
+  "limitations": [
+    "Synthetic fixtures only; no external-system operation, professional decision or compliance certification.",
+    "Public local demo identities are not production authentication."
+  ]
+}
